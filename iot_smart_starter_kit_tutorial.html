@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT Smart Starter Kit – World Class Tutorial</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #222; line-height: 1.7; }
+  #sidebar {
+    position: fixed; top: 0; left: 0; width: 260px; height: 100vh;
+    background: #1a1a2e; color: #cdd6f4; overflow-y: auto; z-index: 1000;
+    padding: 0 0 30px 0; transition: transform 0.3s;
+  }
+  #sidebar .logo {
+    background: linear-gradient(135deg, #00b4d8, #0077b6);
+    padding: 22px 18px 16px; font-size: 1.1rem; font-weight: 700; color: #fff;
+    letter-spacing: 1px; border-bottom: 2px solid #00b4d8;
+  }
+  #sidebar .logo span { display: block; font-size: 0.75rem; font-weight: 400; opacity: 0.8; margin-top: 3px; }
+  #sidebar ul { list-style: none; padding: 10px 0; }
+  #sidebar ul li a {
+    display: block; padding: 9px 20px; color: #b0b8d8; text-decoration: none;
+    font-size: 0.85rem; border-left: 3px solid transparent; transition: all 0.2s;
+  }
+  #sidebar ul li a:hover, #sidebar ul li a.active { background: #16213e; color: #00b4d8; border-left-color: #00b4d8; }
+  #sidebar ul li.section-title {
+    padding: 14px 20px 4px; font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px; color: #5a6380;
+  }
+  #main { margin-left: 260px; min-height: 100vh; }
+  #cover {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 60px 40px; position: relative; overflow: hidden;
+  }
+  #cover::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(ellipse at center, rgba(0,180,216,0.15) 0%, transparent 60%);
+  }
+  #cover .badge {
+    background: #00b4d8; color: #fff; padding: 6px 18px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 22px; display: inline-block;
+  }
+  #cover h1 { font-size: 3.2rem; font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 10px; position: relative; }
+  #cover h1 span { color: #00b4d8; }
+  #cover .subtitle { font-size: 1.15rem; color: #aac8e4; margin-bottom: 36px; max-width: 560px; }
+  #cover .cover-tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  #cover .cover-tags span {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(0,180,216,0.4);
+    color: #cde; padding: 5px 14px; border-radius: 20px; font-size: 0.82rem;
+  }
+  #cover .by { margin-top: 40px; color: #7090b0; font-size: 0.85rem; }
+  #cover .by strong { color: #00b4d8; }
+  .page-section { padding: 60px 50px; max-width: 920px; margin: 0 auto; }
+  .page-section + .page-section { border-top: 1px solid #e0e6f0; }
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .section-header .icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .icon-blue{background:#e0f4ff} .icon-green{background:#e6f9f0}
+  .icon-orange{background:#fff4e0} .icon-red{background:#ffe8e8} .icon-purple{background:#f0e8ff}
+  .section-header h2 { font-size: 1.75rem; font-weight: 800; color: #1a1a2e; }
+  .section-header h2 span { color: #0077b6; }
+  h3 { font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin: 22px 0 10px; }
+  .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 10px; }
+  .toc-card {
+    background: #fff; border-radius: 12px; padding: 16px 18px;
+    border: 1.5px solid #e0e6f5; text-decoration: none; color: #1a1a2e;
+    transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+    font-size: 0.88rem; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .toc-card:hover { border-color: #00b4d8; background: #f0fbff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,180,216,0.15); }
+  .toc-card .num {
+    background: #e8f4ff; color: #0077b6; width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800; flex-shrink: 0;
+  }
+  .info-box { border-radius: 12px; padding: 18px 22px; margin: 18px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .info-box .ib-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .info-box p { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+  .info-note{background:#e8f4ff;border-left:4px solid #0077b6}
+  .info-tip{background:#e8fff2;border-left:4px solid #00b894}
+  .info-warn{background:#fff8e0;border-left:4px solid #f9a825}
+  .info-danger{background:#ffe8e8;border-left:4px solid #e53935}
+  .spec-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+  .spec-table th { background: #1a1a2e; color: #fff; padding: 11px 16px; text-align: left; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .spec-table td { padding: 10px 16px; border-bottom: 1px solid #eaeef5; }
+  .spec-table tr:nth-child(even) td { background: #f7f9fc; }
+  .spec-table td:first-child { font-weight: 600; color: #0077b6; width: 45%; }
+  .pin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 10px; margin: 16px 0; }
+  .pin-card { background: #fff; border: 1.5px solid #e0e6f5; border-radius: 10px; padding: 12px 14px; }
+  .pin-card .pin-name { font-weight: 700; font-size: 0.82rem; color: #0077b6; margin-bottom: 4px; }
+  .pin-card p { font-size: 0.8rem; color: #555; margin: 0; line-height: 1.5; }
+  .steps-list { list-style: none; margin: 10px 0; }
+  .steps-list li { display: flex; gap: 16px; margin-bottom: 20px; align-items: flex-start; }
+  .steps-list li .step-num {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #0077b6, #00b4d8);
+    color: #fff; font-weight: 800; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+  .steps-list li .step-content { flex: 1; }
+  .steps-list li .step-content strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+  .steps-list li .step-content p, .steps-list li .step-content ul { font-size: 0.88rem; color: #444; margin: 0; }
+  .steps-list li .step-content ul { padding-left: 18px; margin-top: 6px; }
+  .steps-list li .step-content ul li { display: list-item; margin-bottom: 4px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  .code-label {
+    background: #1a1a2e; color: #00b4d8; font-size: 0.75rem; font-weight: 700;
+    padding: 5px 14px; border-radius: 8px 8px 0 0; display: inline-block; letter-spacing: 1px; text-transform: uppercase;
+  }
+  pre {
+    background: #1e2235; color: #cdd6f4; padding: 20px 22px; border-radius: 0 8px 8px 8px;
+    overflow-x: auto; font-size: 0.85rem; line-height: 1.65;
+    font-family: 'Consolas','Courier New',monospace; tab-size: 2;
+  }
+  .copy-btn {
+    position: absolute; top: 32px; right: 10px; background: #0077b6; color: #fff;
+    border: none; border-radius: 6px; padding: 4px 12px; font-size: 0.75rem; cursor: pointer; transition: background 0.2s;
+  }
+  .copy-btn:hover { background: #00b4d8; }
+  .kw{color:#00b4d8} .fn{color:#7ec8e3} .str{color:#a8d8a8} .num{color:#ffb347} .cm{color:#5a6a8a;font-style:italic} .pp{color:#c792ea} .tp{color:#f78c6c}
+  .wire-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  .wire-table th { background: #0077b6; color: #fff; padding: 9px 14px; text-align: left; font-size: 0.8rem; }
+  .wire-table td { padding: 8px 14px; border-bottom: 1px solid #eee; }
+  .wire-table tr:nth-child(even) td { background: #f5f8ff; }
+  .pin-badge{display:inline-block;background:#e8f4ff;color:#0077b6;border:1px solid #b0d4f0;border-radius:5px;padding:1px 8px;font-family:monospace;font-size:0.82rem;font-weight:700}
+  .pin-gnd{display:inline-block;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:5px;padding:1px 8px;font-family:monospace;font-size:0.82rem;font-weight:700}
+  .pin-3v3{display:inline-block;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:5px;padding:1px 8px;font-family:monospace;font-size:0.82rem;font-weight:700}
+  .pin-5v{display:inline-block;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:5px;padding:1px 8px;font-family:monospace;font-size:0.82rem;font-weight:700}
+  .pin-adc{display:inline-block;background:#f0fdf4;color:#16a34a;border:1px solid #86efac;border-radius:5px;padding:1px 8px;font-family:monospace;font-size:0.82rem;font-weight:700}
+  .materials-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .mat-item { background: #fff; border: 1.5px solid #dde3f0; border-radius: 8px; padding: 8px 14px; font-size: 0.84rem; font-weight: 600; color: #334; display: flex; align-items: center; gap: 6px; }
+  .explain-box { background: #f0fbff; border: 1.5px solid #b0ddf5; border-radius: 10px; padding: 18px 22px; margin: 16px 0; }
+  .explain-box h4 { color: #0077b6; font-size: 0.9rem; margin-bottom: 8px; }
+  .explain-box p, .explain-box ul { font-size: 0.87rem; color: #333; }
+  .explain-box ul { padding-left: 18px; }
+  .explain-box ul li { margin-bottom: 5px; }
+  .trouble-box { background: #fff8e0; border: 1.5px solid #f9d835; border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+  .trouble-box h4 { color: #c77700; font-size: 0.9rem; margin-bottom: 8px; }
+  .trouble-box ul { padding-left: 18px; font-size: 0.87rem; color: #555; }
+  .trouble-box ul li { margin-bottom: 5px; }
+  .func-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.87rem; }
+  .func-table th { background: #302b63; color: #cde; padding: 9px 14px; text-align: left; font-size: 0.8rem; }
+  .func-table td { padding: 8px 14px; border-bottom: 1px solid #eee; vertical-align: top; }
+  .func-table tr:nth-child(even) td { background: #f5f5fb; }
+  .func-table code { background: #e8f0ff; color: #302b63; padding: 1px 6px; border-radius: 4px; font-size: 0.82rem; }
+  .challenge-box { background: #1a1a2e; border-radius: 12px; padding: 18px 22px; margin: 18px 0; border-left: 4px solid #00b4d8; }
+  .challenge-box h4 { color: #00b4d8; font-size: 0.9rem; margin-bottom: 10px; }
+  .challenge-box ul { padding-left: 18px; }
+  .challenge-box ul li { font-size: 0.87rem; color: #b0c4de; margin-bottom: 6px; }
+  .breadcrumb { font-size: 0.78rem; color: #888; margin-bottom: 10px; }
+  .breadcrumb span { color: #0077b6; font-weight: 600; }
+  footer { background: #1a1a2e; color: #778; text-align: center; padding: 28px; font-size: 0.82rem; }
+  footer strong { color: #00b4d8; }
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-260px); }
+    #main { margin-left: 0; }
+    .page-section { padding: 36px 20px; }
+    #cover h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+<nav id="sidebar">
+  <div class="logo">📡 IoT Smart Starter Kit<span>AnuElectronics – World Class Tutorial</span></div>
+  <ul>
+    <li class="section-title">Introduction</li>
+    <li><a href="#cover">🏠 Home</a></li>
+    <li><a href="#intro">📖 What is IoT?</a></li>
+    <li><a href="#esp32">🔌 ESP32 Board</a></li>
+    <li><a href="#ide">💻 Setup Arduino IDE</a></li>
+    <li><a href="#programming">🧑‍💻 Programming Basics</a></li>
+    <li><a href="#bringup">🚀 Board Bring-Up</a></li>
+    <li class="section-title">Output Components</li>
+    <li><a href="#led">💡 LEDs (Red / Green / Yellow)</a></li>
+    <li><a href="#rgb">🌈 RGB LED</a></li>
+    <li><a href="#buzzer">🔔 Buzzer Module</a></li>
+    <li><a href="#relay">⚡ Relay Module</a></li>
+    <li><a href="#oled">📺 OLED Display</a></li>
+    <li class="section-title">Input Components</li>
+    <li><a href="#button">🔘 Push Button</a></li>
+    <li><a href="#pot">🎛️ Potentiometer (10k)</a></li>
+    <li class="section-title">Sensors</li>
+    <li><a href="#dht11">🌡️ DHT11 Temp &amp; Humidity</a></li>
+    <li><a href="#ldr">☀️ LDR Light Sensor</a></li>
+    <li><a href="#ir">📡 IR Sensor</a></li>
+    <li><a href="#pir">👁️ PIR Motion Sensor</a></li>
+    <li class="section-title">IoT Projects</li>
+    <li><a href="#proj-wifi">📶 WiFi LED Control</a></li>
+    <li><a href="#proj-weather">🌤️ IoT Weather Monitor</a></li>
+    <li><a href="#proj-security">🔐 Smart Security System</a></li>
+    <li><a href="#proj-dashboard">🏠 Smart Home Dashboard</a></li>
+    <li class="section-title">Reference</li>
+    <li><a href="#resistor">🎨 Resistor Colour Code</a></li>
+  </ul>
+</nav>
+<div id="main">
+
+<!-- COVER -->
+<section id="cover">
+  <div class="badge">AnuElectronics.com</div>
+  <h1>IoT Smart <span>Starter Kit</span><br>Tutorial</h1>
+  <p class="subtitle">A complete, step-by-step world-class guide for students, makers &amp; engineers — from your first LED blink to cloud-connected Smart Home dashboards with the ESP32.</p>
+  <div class="cover-tags">
+    <span>📡 ESP32 WiFi &amp; Bluetooth</span>
+    <span>☁️ IoT Cloud Ready</span>
+    <span>🌡️ DHT11 Sensor</span>
+    <span>📺 OLED Display</span>
+    <span>⚡ Relay Control</span>
+    <span>👁️ PIR Motion</span>
+    <span>🔧 15+ Components</span>
+    <span>🏠 4 IoT Projects</span>
+  </div>
+  <p class="by">Published by <strong>AnuElectronics.com</strong> · IoT Smart Starter Kit Series</p>
+</section>
+
+<!-- TOC -->
+<section class="page-section" id="toc">
+  <div class="section-header"><div class="icon icon-blue">📋</div><h2>Table of <span>Contents</span></h2></div>
+  <div class="toc-grid">
+    <a href="#intro"          class="toc-card"><div class="num">1</div>Introduction to IoT</a>
+    <a href="#esp32"          class="toc-card"><div class="num">2</div>ESP32 Board</a>
+    <a href="#ide"            class="toc-card"><div class="num">3</div>Arduino IDE Setup</a>
+    <a href="#programming"    class="toc-card"><div class="num">4</div>Programming Basics</a>
+    <a href="#bringup"        class="toc-card"><div class="num">5</div>Board Bring-Up</a>
+    <a href="#led"            class="toc-card"><div class="num">6</div>LEDs</a>
+    <a href="#rgb"            class="toc-card"><div class="num">7</div>RGB LED</a>
+    <a href="#buzzer"         class="toc-card"><div class="num">8</div>Buzzer Module</a>
+    <a href="#relay"          class="toc-card"><div class="num">9</div>Relay Module</a>
+    <a href="#oled"           class="toc-card"><div class="num">10</div>OLED Display</a>
+    <a href="#button"         class="toc-card"><div class="num">11</div>Push Button</a>
+    <a href="#pot"            class="toc-card"><div class="num">12</div>Potentiometer</a>
+    <a href="#dht11"          class="toc-card"><div class="num">13</div>DHT11 Sensor</a>
+    <a href="#ldr"            class="toc-card"><div class="num">14</div>LDR Light Sensor</a>
+    <a href="#ir"             class="toc-card"><div class="num">15</div>IR Sensor</a>
+    <a href="#pir"            class="toc-card"><div class="num">16</div>PIR Motion Sensor</a>
+    <a href="#proj-wifi"      class="toc-card"><div class="num">17</div>WiFi LED Control</a>
+    <a href="#proj-weather"   class="toc-card"><div class="num">18</div>IoT Weather Monitor</a>
+    <a href="#proj-security"  class="toc-card"><div class="num">19</div>Smart Security System</a>
+    <a href="#proj-dashboard" class="toc-card"><div class="num">20</div>Smart Home Dashboard</a>
+    <a href="#resistor"       class="toc-card"><div class="num">21</div>Resistor Colour Code</a>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="page-section" id="intro">
+  <div class="breadcrumb">Introduction › <span>What is IoT?</span></div>
+  <div class="section-header"><div class="icon icon-blue">📖</div><h2>Introduction to <span>IoT</span></h2></div>
+  <p>The <strong>Internet of Things (IoT)</strong> refers to the network of physical devices — sensors, actuators, and appliances — connected to the internet and exchanging data. Your smart home, fitness tracker, weather station, and factory floor all run on IoT principles.</p>
+  <h3>⭐ Why Learn IoT?</h3>
+  <div class="pin-grid">
+    <div class="pin-card"><div class="pin-name">🌍 Connected Everywhere</div><p>Control devices from anywhere in the world using a smartphone or web browser.</p></div>
+    <div class="pin-card"><div class="pin-name">📊 Real-Time Data</div><p>Collect sensor readings, log them to the cloud, and visualise trends on a live dashboard.</p></div>
+    <div class="pin-card"><div class="pin-name">🤖 Automation</div><p>Trigger actions automatically — turn on a fan when temperature rises, alert when motion is detected.</p></div>
+    <div class="pin-card"><div class="pin-name">💼 High-Demand Skills</div><p>IoT engineers are sought in agriculture, healthcare, smart cities, manufacturing and home automation.</p></div>
+    <div class="pin-card"><div class="pin-name">⚡ ESP32 Power</div><p>Built-in WiFi and Bluetooth — no extra modules needed for full wireless connectivity.</p></div>
+    <div class="pin-card"><div class="pin-name">🎓 Easy to Start</div><p>Arduino IDE + C++ lets you write your first connected program in under 5 minutes.</p></div>
+  </div>
+  <h3>🛠️ What You Will Build</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>📶</span> WiFi-controlled LED via web browser</div>
+    <div class="mat-item"><span>☁️</span> Live weather data on a web dashboard</div>
+    <div class="mat-item"><span>🔐</span> Smart motion security alarm</div>
+    <div class="mat-item"><span>📊</span> Real-time OLED sensor dashboard</div>
+    <div class="mat-item"><span>🌡️</span> Temperature &amp; humidity monitor</div>
+    <div class="mat-item"><span>🏠</span> Smart home automation prototype</div>
+  </div>
+</section>
+
+<!-- ESP32 -->
+<section class="page-section" id="esp32">
+  <div class="breadcrumb">Introduction › <span>ESP32 Board</span></div>
+  <div class="section-header"><div class="icon icon-blue">🔌</div><h2>ESP32 <span>Development Board</span></h2></div>
+  <p>The <strong>ESP32</strong> is a powerful 32-bit microcontroller with built-in <strong>WiFi (802.11 b/g/n)</strong> and <strong>Bluetooth 4.2 / BLE</strong>. It is the heart of this kit and the world's most popular IoT microcontroller.</p>
+  <h3>📊 Key Specifications</h3>
+  <table class="spec-table">
+    <tr><th>Feature</th><th>Value</th></tr>
+    <tr><td>Processor</td><td>Xtensa LX6 dual-core, up to 240 MHz</td></tr>
+    <tr><td>RAM</td><td>520 KB SRAM</td></tr>
+    <tr><td>Flash</td><td>4 MB (typical)</td></tr>
+    <tr><td>WiFi</td><td>802.11 b/g/n 2.4 GHz — Station, AP, Station+AP modes</td></tr>
+    <tr><td>Bluetooth</td><td>Bluetooth Classic 4.2 + BLE</td></tr>
+    <tr><td>GPIO Pins</td><td>30+ general-purpose I/O pins</td></tr>
+    <tr><td>ADC</td><td>12-bit ADC, up to 18 channels (0–4095)</td></tr>
+    <tr><td>PWM</td><td>16 channels via LEDC peripheral</td></tr>
+    <tr><td>I2C</td><td>2× I2C buses (default SDA=GPIO21, SCL=GPIO22)</td></tr>
+    <tr><td>UART</td><td>3× UART ports</td></tr>
+    <tr><td>Operating Voltage</td><td>3.3 V logic (powered via 5 V USB)</td></tr>
+    <tr><td>Programming</td><td>USB-to-Serial via Micro USB / USB-C cable</td></tr>
+  </table>
+  <h3>📌 Key Pin Descriptions</h3>
+  <div class="pin-grid">
+    <div class="pin-card"><div class="pin-name">GPIO 2</div><p>On-board LED (active HIGH). Use for heartbeat blink tests.</p></div>
+    <div class="pin-card"><div class="pin-name">GPIO 4, 5, 18, 19, 23, 25–27</div><p>General-purpose digital GPIO — INPUT, OUTPUT, or PWM.</p></div>
+    <div class="pin-card"><div class="pin-name">GPIO 34–39</div><p>Input-only ADC pins — no internal pull-up. Ideal for analog sensors.</p></div>
+    <div class="pin-card"><div class="pin-name">GPIO 21 / 22</div><p>Default I2C SDA / SCL — used for OLED and I2C sensors.</p></div>
+    <div class="pin-card"><div class="pin-name">GPIO 34 (ADC1_CH6)</div><p>Analog input — connects to LDR, potentiometer, soil sensors.</p></div>
+    <div class="pin-card"><div class="pin-name">3.3V / GND</div><p>3.3 V regulated output for sensors. GND is the common ground rail.</p></div>
+    <div class="pin-card"><div class="pin-name">VIN / 5V</div><p>5 V USB pass-through — powers 5 V modules like relay and buzzer.</p></div>
+    <div class="pin-card"><div class="pin-name">EN (Enable)</div><p>Reset button — pull EN LOW to restart the ESP32.</p></div>
+  </div>
+  <div class="info-box info-danger">
+    <div class="ib-icon">🚨</div>
+    <p><strong>3.3 V Logic Level!</strong> ESP32 GPIO pins operate at 3.3 V. Do <strong>NOT</strong> apply 5 V directly to any GPIO input — this will permanently damage the chip.</p>
+  </div>
+</section>
+
+<!-- IDE SETUP -->
+<section class="page-section" id="ide">
+  <div class="breadcrumb">Introduction › <span>Setting Up Arduino IDE</span></div>
+  <div class="section-header"><div class="icon icon-green">💻</div><h2>Setting Up <span>Arduino IDE</span></h2></div>
+  <p>Arduino IDE is a free, beginner-friendly development environment. We use it with the <strong>ESP32 Board Package by Espressif</strong> to program the ESP32 via USB.</p>
+  <ul class="steps-list">
+    <li><div class="step-num">1</div><div class="step-content"><strong>Download Arduino IDE 2</strong><p>Visit <a href="https://www.arduino.cc/en/software" target="_blank" style="color:#0077b6">arduino.cc/en/software</a> and download Arduino IDE 2.x for your OS. Run the installer with default settings.</p></div></li>
+    <li><div class="step-num">2</div><div class="step-content"><strong>Add ESP32 Board Package URL</strong><p>Open Arduino IDE → <strong>File → Preferences</strong>. In <em>Additional Boards Manager URLs</em> paste:</p><pre style="margin-top:8px;border-radius:6px;font-size:0.8rem">https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</pre></div></li>
+    <li><div class="step-num">3</div><div class="step-content"><strong>Install ESP32 Board Package</strong><p>Go to <strong>Tools → Board → Boards Manager</strong>. Search <strong>esp32</strong>. Find <em>"esp32 by Espressif Systems"</em> and click <strong>Install</strong>.</p></div></li>
+    <li><div class="step-num">4</div><div class="step-content"><strong>Select Board &amp; Port</strong><p>Connect ESP32 via USB. Go to <strong>Tools → Board → esp32 → ESP32 Dev Module</strong>. Then <strong>Tools → Port</strong> and select the COM port.</p></div></li>
+    <li><div class="step-num">5</div><div class="step-content"><strong>Install Required Libraries</strong><p>Go to <strong>Sketch → Include Library → Manage Libraries</strong>. Install:</p><ul><li><strong>DHT sensor library</strong> by Adafruit</li><li><strong>Adafruit Unified Sensor</strong></li><li><strong>Adafruit SSD1306</strong></li><li><strong>Adafruit GFX Library</strong></li></ul></div></li>
+    <li><div class="step-num">6</div><div class="step-content"><strong>Test: Upload Blink</strong><p>Open <strong>File → Examples → 01.Basics → Blink</strong>. Click <strong>Upload (→)</strong>. The LED on GPIO 2 should blink — ESP32 is ready!</p></div></li>
+  </ul>
+  <div class="trouble-box">
+    <h4>🔧 Troubleshooting</h4>
+    <ul>
+      <li>No COM port: Install the CH340 or CP2102 USB driver from your board manufacturer's website.</li>
+      <li>Upload stuck at "Connecting…": Hold the <strong>BOOT</strong> button on the ESP32 while clicking Upload, then release.</li>
+      <li>Board not listed: Confirm the Boards Manager URL was added correctly.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROGRAMMING BASICS -->
+<section class="page-section" id="programming">
+  <div class="breadcrumb">Introduction › <span>Programming Basics</span></div>
+  <div class="section-header"><div class="icon icon-purple">🧑‍💻</div><h2>ESP32 <span>Programming</span> Basics</h2></div>
+  <p>ESP32 is programmed in <strong>C++</strong> using the Arduino framework. Every sketch has <code style="background:#eef;padding:1px 5px;border-radius:3px">setup()</code> (runs once) and <code style="background:#eef;padding:1px 5px;border-radius:3px">loop()</code> (repeats forever).</p>
+  <h3>🔧 Sketch Structure</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — Basic Sketch</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="cm">// Global variables and pin definitions</span>
+<span class="kw">const</span> <span class="tp">int</span> LED_PIN = <span class="num">2</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(<span class="num">115200</span>);
+  Serial.println(<span class="str">"ESP32 Ready!"</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  digitalWrite(LED_PIN, HIGH); delay(<span class="num">1000</span>);
+  digitalWrite(LED_PIN, LOW);  delay(<span class="num">1000</span>);
+}</pre>
+  </div>
+  <h3>📚 Essential Functions Reference</h3>
+  <table class="func-table">
+    <tr><th>Function</th><th>Description</th><th>Example</th></tr>
+    <tr><td><code>pinMode(pin, mode)</code></td><td>Set pin as INPUT, OUTPUT, or INPUT_PULLUP</td><td><code>pinMode(4, OUTPUT);</code></td></tr>
+    <tr><td><code>digitalWrite(pin, val)</code></td><td>Write HIGH (3.3V) or LOW (0V) to digital pin</td><td><code>digitalWrite(4, HIGH);</code></td></tr>
+    <tr><td><code>digitalRead(pin)</code></td><td>Read HIGH or LOW from a digital pin</td><td><code>int v = digitalRead(15);</code></td></tr>
+    <tr><td><code>analogRead(pin)</code></td><td>Read 12-bit ADC value (0–4095)</td><td><code>int v = analogRead(34);</code></td></tr>
+    <tr><td><code>ledcSetup(ch, freq, bits)</code></td><td>Configure ESP32 PWM channel</td><td><code>ledcSetup(0, 5000, 8);</code></td></tr>
+    <tr><td><code>ledcAttachPin(pin, ch)</code></td><td>Attach GPIO to a PWM channel</td><td><code>ledcAttachPin(4, 0);</code></td></tr>
+    <tr><td><code>ledcWrite(ch, duty)</code></td><td>Set PWM duty cycle 0–255</td><td><code>ledcWrite(0, 128);</code></td></tr>
+    <tr><td><code>delay(ms)</code></td><td>Pause execution for milliseconds</td><td><code>delay(500);</code></td></tr>
+    <tr><td><code>millis()</code></td><td>Returns ms since boot (non-blocking)</td><td><code>unsigned long t = millis();</code></td></tr>
+    <tr><td><code>Serial.println(val)</code></td><td>Print value to Serial Monitor</td><td><code>Serial.println(temp);</code></td></tr>
+    <tr><td><code>WiFi.begin(ssid, pass)</code></td><td>Connect ESP32 to WiFi network</td><td><code>WiFi.begin("Net","pass");</code></td></tr>
+    <tr><td><code>WiFi.localIP()</code></td><td>Get assigned IP address</td><td><code>Serial.println(WiFi.localIP());</code></td></tr>
+  </table>
+  <div class="info-box info-note">
+    <div class="ib-icon">📌</div>
+    <p><strong>Remember:</strong> Always open <strong>Tools → Serial Monitor</strong> at <strong>115200 baud</strong> to see debug output from <code>Serial.println()</code> — your best debugging tool.</p>
+  </div>
+</section>
+
+<!-- BOARD BRING-UP -->
+<section class="page-section" id="bringup">
+  <div class="breadcrumb">Introduction › <span>Board Bring-Up</span></div>
+  <div class="section-header"><div class="icon icon-green">🚀</div><h2>ESP32 Board <span>Bring-Up</span></h2></div>
+  <p>Follow these steps every time you start a new ESP32 project to ensure your board is correctly connected and configured.</p>
+  <ul class="steps-list">
+    <li><div class="step-num">1</div><div class="step-content"><strong>Connect ESP32 to Computer</strong><p>Use the supplied USB cable. Plug into ESP32 and PC. The power LED on the board should light up.</p></div></li>
+    <li><div class="step-num">2</div><div class="step-content"><strong>Select the Board</strong><p>Go to <strong>Tools → Board → esp32 → ESP32 Dev Module</strong>.</p></div></li>
+    <li><div class="step-num">3</div><div class="step-content"><strong>Select the Serial Port</strong><p>Go to <strong>Tools → Port</strong> and select the COM port (Windows: COM3, macOS: /dev/tty.usbserial-XXXX, Linux: /dev/ttyUSB0).</p></div></li>
+    <li><div class="step-num">4</div><div class="step-content"><strong>Upload Blink &amp; Verify</strong><p>Open <strong>File → Examples → 01.Basics → Blink</strong>. Change LED_BUILTIN to <code>2</code>. Click <strong>Upload (→)</strong>. The on-board LED should blink once per second.</p></div></li>
+  </ul>
+  <div class="trouble-box">
+    <h4>🔧 Troubleshooting</h4>
+    <ul>
+      <li>Port not detected: Try a different USB cable — many cheap cables are charge-only with no data lines.</li>
+      <li>Upload stuck at "Connecting…": Hold the BOOT button until uploading starts.</li>
+      <li>Compile errors: Ensure the ESP32 board package is installed in Boards Manager.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- LEDs -->
+<section class="page-section" id="led">
+  <div class="breadcrumb">Output Components › <span>LEDs</span></div>
+  <div class="section-header"><div class="icon icon-orange">💡</div><h2>LEDs <span>— GPIO Output &amp; Traffic Light</span></h2></div>
+  <p>An LED (Light Emitting Diode) lights up when current flows through it. It is the simplest output component — perfect for learning GPIO control and visual feedback patterns.</p>
+  <h3>🛒 Components Needed</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🔴</span> Red LED × 1</div>
+    <div class="mat-item"><span>🟢</span> Green LED × 1</div>
+    <div class="mat-item"><span>🟡</span> Yellow LED × 1</div>
+    <div class="mat-item"><span>⬛</span> 220Ω Resistors × 3</div>
+    <div class="mat-item"><span>🟫</span> Breadboard + Jumpers</div>
+  </div>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>LED</th><th>Anode (long leg) via 220Ω → ESP32</th><th>Cathode (short leg)</th></tr>
+    <tr><td>Red LED</td><td><span class="pin-badge">GPIO 4</span></td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>Green LED</td><td><span class="pin-badge">GPIO 5</span></td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>Yellow LED</td><td><span class="pin-badge">GPIO 18</span></td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+  <div class="explain-box">
+    <h4>⚡ Why the Resistor?</h4>
+    <p>Without a series resistor an LED draws too much current and burns out instantly. A 220Ω resistor limits current to ~15 mA. <strong>Always use a current-limiting resistor — no exceptions!</strong></p>
+  </div>
+  <h3>💻 Code — Traffic Light Sequence</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — led_blink.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> LED_RED    <span class="num">4</span>
+<span class="pp">#define</span> LED_GREEN  <span class="num">5</span>
+<span class="pp">#define</span> LED_YELLOW <span class="num">18</span>
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  pinMode(LED_RED, OUTPUT); pinMode(LED_GREEN, OUTPUT); pinMode(LED_YELLOW, OUTPUT);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  digitalWrite(LED_RED, HIGH); digitalWrite(LED_GREEN, LOW); digitalWrite(LED_YELLOW, LOW);
+  delay(<span class="num">2000</span>); <span class="cm">// Red</span>
+  digitalWrite(LED_RED, LOW); digitalWrite(LED_YELLOW, HIGH);
+  delay(<span class="num">1000</span>); <span class="cm">// Yellow</span>
+  digitalWrite(LED_YELLOW, LOW); digitalWrite(LED_GREEN, HIGH);
+  delay(<span class="num">2000</span>); <span class="cm">// Green</span>
+  digitalWrite(LED_GREEN, LOW);
+}</pre>
+  </div>
+  <div class="challenge-box">
+    <h4>🚀 Try These Challenges</h4>
+    <ul>
+      <li>Change the timing ratios to simulate a real traffic light</li>
+      <li>Add a second set of LEDs on GPIO 19, 21, 22 alternating with the first</li>
+      <li>Use <code>millis()</code> instead of <code>delay()</code> for non-blocking timing</li>
+    </ul>
+  </div>
+</section>
+
+<!-- RGB LED -->
+<section class="page-section" id="rgb">
+  <div class="breadcrumb">Output Components › <span>RGB LED</span></div>
+  <div class="section-header"><div class="icon icon-purple">🌈</div><h2>RGB LED <span>— PWM Colour Mixing</span></h2></div>
+  <p>An RGB LED contains three LEDs (Red, Green, Blue) in one package. By mixing PWM intensities you can produce any colour in the visible spectrum — over 16 million combinations.</p>
+  <h3>🔌 Wiring (Common Cathode)</h3>
+  <table class="wire-table">
+    <tr><th>RGB LED Pin</th><th>Connection</th></tr>
+    <tr><td>R (Red)</td><td><span class="pin-badge">GPIO 25</span> via 220Ω</td></tr>
+    <tr><td>G (Green)</td><td><span class="pin-badge">GPIO 26</span> via 220Ω</td></tr>
+    <tr><td>B (Blue)</td><td><span class="pin-badge">GPIO 27</span> via 220Ω</td></tr>
+    <tr><td>GND (longest leg)</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+  <h3>💻 Code — Colour Cycle with PWM</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — rgb_led.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> PIN_R <span class="num">25</span>
+<span class="pp">#define</span> PIN_G <span class="num">26</span>
+<span class="pp">#define</span> PIN_B <span class="num">27</span>
+
+<span class="tp">void</span> <span class="fn">setRGB</span>(<span class="tp">int</span> r, <span class="tp">int</span> g, <span class="tp">int</span> b) { ledcWrite(<span class="num">0</span>,r); ledcWrite(<span class="num">1</span>,g); ledcWrite(<span class="num">2</span>,b); }
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  ledcSetup(<span class="num">0</span>,<span class="num">5000</span>,<span class="num">8</span>); ledcAttachPin(PIN_R,<span class="num">0</span>);
+  ledcSetup(<span class="num">1</span>,<span class="num">5000</span>,<span class="num">8</span>); ledcAttachPin(PIN_G,<span class="num">1</span>);
+  ledcSetup(<span class="num">2</span>,<span class="num">5000</span>,<span class="num">8</span>); ledcAttachPin(PIN_B,<span class="num">2</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  setRGB(<span class="num">255</span>,<span class="num">0</span>,<span class="num">0</span>);     delay(<span class="num">600</span>); <span class="cm">// Red</span>
+  setRGB(<span class="num">0</span>,<span class="num">255</span>,<span class="num">0</span>);     delay(<span class="num">600</span>); <span class="cm">// Green</span>
+  setRGB(<span class="num">0</span>,<span class="num">0</span>,<span class="num">255</span>);     delay(<span class="num">600</span>); <span class="cm">// Blue</span>
+  setRGB(<span class="num">255</span>,<span class="num">255</span>,<span class="num">0</span>);   delay(<span class="num">600</span>); <span class="cm">// Yellow</span>
+  setRGB(<span class="num">0</span>,<span class="num">255</span>,<span class="num">255</span>);   delay(<span class="num">600</span>); <span class="cm">// Cyan</span>
+  setRGB(<span class="num">255</span>,<span class="num">0</span>,<span class="num">255</span>);   delay(<span class="num">600</span>); <span class="cm">// Magenta</span>
+  setRGB(<span class="num">255</span>,<span class="num">255</span>,<span class="num">255</span>); delay(<span class="num">600</span>); <span class="cm">// White</span>
+  <span class="kw">for</span>(<span class="tp">int</span> i=<span class="num">0</span>;i&lt;=<span class="num">255</span>;i++){setRGB(<span class="num">255</span>-i,<span class="num">0</span>,i);delay(<span class="num">5</span>);} <span class="cm">// Fade R→B</span>
+}</pre>
+  </div>
+</section>
+
+<!-- BUZZER -->
+<section class="page-section" id="buzzer">
+  <div class="breadcrumb">Output Components › <span>Buzzer Module</span></div>
+  <div class="section-header"><div class="icon icon-orange">🔔</div><h2>Buzzer Module <span>— Tones &amp; Alarms</span></h2></div>
+  <p>The passive buzzer generates sound when driven with a PWM signal. By changing the frequency you can produce musical notes, beeps, and alarm patterns.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Buzzer Module Pin</th><th>ESP32 Pin</th></tr>
+    <tr><td>S (Signal)</td><td><span class="pin-badge">GPIO 19</span></td></tr>
+    <tr><td>VCC (+)</td><td><span class="pin-5v">VIN / 5V</span></td></tr>
+    <tr><td>GND (−)</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+  <h3>💻 Code — Musical Scale &amp; Alarm</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — buzzer_tones.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> BUZ_PIN <span class="num">19</span>
+<span class="pp">#define</span> BUZ_CH  <span class="num">3</span>
+
+<span class="tp">void</span> <span class="fn">playTone</span>(<span class="tp">uint32_t</span> freq, <span class="tp">int</span> dur) {
+  ledcSetup(BUZ_CH, freq, <span class="num">8</span>); ledcAttachPin(BUZ_PIN, BUZ_CH);
+  ledcWrite(BUZ_CH, <span class="num">128</span>); delay(dur); ledcWrite(BUZ_CH, <span class="num">0</span>);
+}
+
+<span class="tp">void</span> <span class="fn">setup</span>() { }
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> notes[] = {<span class="num">262</span>,<span class="num">294</span>,<span class="num">330</span>,<span class="num">349</span>,<span class="num">392</span>,<span class="num">440</span>,<span class="num">494</span>,<span class="num">523</span>}; <span class="cm">// C Major scale</span>
+  <span class="kw">for</span>(<span class="tp">int</span> i=<span class="num">0</span>;i&lt;<span class="num">8</span>;i++){playTone(notes[i],<span class="num">300</span>);delay(<span class="num">50</span>);}
+  delay(<span class="num">500</span>);
+  <span class="kw">for</span>(<span class="tp">int</span> i=<span class="num">0</span>;i&lt;<span class="num">3</span>;i++){playTone(<span class="num">2000</span>,<span class="num">150</span>);delay(<span class="num">100</span>);} <span class="cm">// Alarm beeps</span>
+  delay(<span class="num">1000</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- RELAY -->
+<section class="page-section" id="relay">
+  <div class="breadcrumb">Output Components › <span>Relay Module</span></div>
+  <div class="section-header"><div class="icon icon-red">⚡</div><h2>Relay Module <span>— Control High-Power Loads</span></h2></div>
+  <p>A relay is an electrically controlled mechanical switch. The ESP32 drives a transistor that energises a coil, physically snapping a high-power contact open or closed. Use it to control lights, fans, and pumps.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Relay Module Pin</th><th>Connection</th></tr>
+    <tr><td>VCC</td><td><span class="pin-5v">VIN / 5V</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>IN (Signal)</td><td><span class="pin-badge">GPIO 23</span> — active LOW (LOW = relay ON)</td></tr>
+  </table>
+  <div class="info-box info-danger">
+    <div class="ib-icon">🚨</div>
+    <p><strong>SAFETY — Mains Voltage:</strong> Relay terminals can switch 230V AC. <strong>Only qualified persons should wire the high-voltage side.</strong> For learning, connect only safe low-voltage DC loads.</p>
+  </div>
+  <h3>💻 Code — Timed Relay Switch</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — relay_control.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> RELAY_PIN <span class="num">23</span>
+<span class="pp">#define</span> RELAY_ON()  digitalWrite(RELAY_PIN, LOW)   <span class="cm">// Active LOW</span>
+<span class="pp">#define</span> RELAY_OFF() digitalWrite(RELAY_PIN, HIGH)
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  pinMode(RELAY_PIN, OUTPUT); RELAY_OFF(); Serial.begin(<span class="num">115200</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  Serial.println(<span class="str">"Relay ON"</span>);  RELAY_ON();  delay(<span class="num">3000</span>);
+  Serial.println(<span class="str">"Relay OFF"</span>); RELAY_OFF(); delay(<span class="num">3000</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- OLED -->
+<section class="page-section" id="oled">
+  <div class="breadcrumb">Output Components › <span>OLED Display</span></div>
+  <div class="section-header"><div class="icon icon-blue">📺</div><h2>OLED Display <span>— 128×64 SSD1306 (I2C)</span></h2></div>
+  <p>The 0.96" OLED uses the SSD1306 controller over I2C. It renders text, numbers, and graphics on a crisp 128×64 pixel screen — clearly visible without any backlight.</p>
+  <h3>🔌 Wiring (I2C)</h3>
+  <table class="wire-table">
+    <tr><th>OLED Pin</th><th>ESP32 Pin</th></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3.3V</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>SCL</td><td><span class="pin-badge">GPIO 22</span></td></tr>
+    <tr><td>SDA</td><td><span class="pin-badge">GPIO 21</span></td></tr>
+  </table>
+  <div class="explain-box">
+    <h4>📦 Libraries Required</h4>
+    <p>Install via Library Manager: <strong>Adafruit SSD1306</strong> and <strong>Adafruit GFX Library</strong>. Default I2C address is <strong>0x3C</strong>. If blank, try 0x3D.</p>
+  </div>
+  <h3>💻 Code — OLED Dashboard</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — oled_dashboard.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;Adafruit_GFX.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;Adafruit_SSD1306.h&gt;</span>
+
+Adafruit_SSD1306 display(<span class="num">128</span>, <span class="num">64</span>, &Wire, -<span class="num">1</span>);
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>);
+  <span class="kw">if</span>(!display.begin(SSD1306_SWITCHCAPVCC, <span class="num">0x3C</span>)){Serial.println(<span class="str">"OLED not found!"</span>);<span class="kw">while</span>(<span class="num">1</span>);}
+  display.clearDisplay(); display.setTextColor(WHITE); display.setTextSize(<span class="num">1</span>);
+  display.setCursor(<span class="num">15</span>,<span class="num">20</span>); display.println(<span class="str">"ANU Electronics"</span>);
+  display.setCursor(<span class="num">20</span>,<span class="num">38</span>); display.println(<span class="str">"IoT Smart Kit"</span>);
+  display.display(); delay(<span class="num">2000</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">float</span> temp=<span class="num">28.5</span>, hum=<span class="num">65.0</span>; <span class="cm">// Replace with real DHT11 reading</span>
+  display.clearDisplay(); display.setTextSize(<span class="num">1</span>); display.setTextColor(WHITE);
+  display.setCursor(<span class="num">8</span>,<span class="num">0</span>); display.println(<span class="str">"AnuElectronics IoT"</span>);
+  display.drawLine(<span class="num">0</span>,<span class="num">10</span>,<span class="num">128</span>,<span class="num">10</span>,WHITE);
+  display.setTextSize(<span class="num">2</span>); display.setCursor(<span class="num">0</span>,<span class="num">16</span>);
+  display.print(temp,<span class="num">1</span>); display.println(<span class="str">" C"</span>);
+  display.setTextSize(<span class="num">1</span>); display.setCursor(<span class="num">0</span>,<span class="num">42</span>);
+  display.print(<span class="str">"Humidity: "</span>); display.print(hum,<span class="num">0</span>); display.println(<span class="str">"%"</span>);
+  display.display(); delay(<span class="num">1000</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- BUTTON -->
+<section class="page-section" id="button">
+  <div class="breadcrumb">Input Components › <span>Push Button</span></div>
+  <div class="section-header"><div class="icon icon-green">🔘</div><h2>Push Button <span>— Digital Input with Debounce</span></h2></div>
+  <p>A push button connects or disconnects a circuit. We use the ESP32's internal pull-up resistor — no external resistor needed. Software debouncing prevents false triggers.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Component</th><th>ESP32 Pin</th><th>Note</th></tr>
+    <tr><td>Button — one side</td><td><span class="pin-badge">GPIO 15</span></td><td>INPUT_PULLUP — HIGH normally, LOW when pressed</td></tr>
+    <tr><td>Button — other side</td><td><span class="pin-gnd">GND</span></td><td>Pulls pin LOW when pressed</td></tr>
+    <tr><td>LED via 220Ω</td><td><span class="pin-badge">GPIO 4</span></td><td>Visual feedback</td></tr>
+  </table>
+  <h3>💻 Code — Button Toggle with Debounce</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — button_toggle.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> BTN_PIN <span class="num">15</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+<span class="tp">bool</span> ledState = <span class="kw">false</span>;
+<span class="tp">unsigned long</span> lastPress = <span class="num">0</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  pinMode(BTN_PIN, INPUT_PULLUP); pinMode(LED_PIN, OUTPUT); Serial.begin(<span class="num">115200</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span>(digitalRead(BTN_PIN)==LOW){
+    <span class="tp">unsigned long</span> now=millis();
+    <span class="kw">if</span>(now-lastPress&gt;<span class="num">200</span>){ <span class="cm">// 200ms debounce</span>
+      ledState=!ledState; digitalWrite(LED_PIN,ledState);
+      Serial.println(ledState?<span class="str">"LED ON"</span>:<span class="str">"LED OFF"</span>); lastPress=now;
+    }
+  }
+}</pre>
+  </div>
+</section>
+
+<!-- POT -->
+<section class="page-section" id="pot">
+  <div class="breadcrumb">Input Components › <span>Potentiometer</span></div>
+  <div class="section-header"><div class="icon icon-orange">🎛️</div><h2>Potentiometer <span>— Analog Input (ADC)</span></h2></div>
+  <p>A potentiometer is a variable resistor — turning the knob changes resistance from 0Ω to 10kΩ. The wiper outputs 0V to 3.3V which the ESP32's 12-bit ADC reads as 0–4095.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>Pot Pin</th><th>ESP32 Pin</th></tr>
+    <tr><td>Left leg</td><td><span class="pin-gnd">GND</span></td></tr>
+    <tr><td>Middle leg (wiper)</td><td><span class="pin-adc">GPIO 34 (ADC1_CH6)</span></td></tr>
+    <tr><td>Right leg</td><td><span class="pin-3v3">3.3V</span></td></tr>
+  </table>
+  <h3>💻 Code — Pot Controls LED Brightness</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — potentiometer.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> POT_PIN <span class="num">34</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>); ledcSetup(<span class="num">0</span>,<span class="num">5000</span>,<span class="num">8</span>); ledcAttachPin(LED_PIN,<span class="num">0</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> raw=analogRead(POT_PIN);
+  <span class="tp">int</span> brightness=map(raw,<span class="num">0</span>,<span class="num">4095</span>,<span class="num">0</span>,<span class="num">255</span>);
+  ledcWrite(<span class="num">0</span>,brightness);
+  Serial.printf(<span class="str">"ADC:%d  Voltage:%.2fV  Brightness:%d%%\n"</span>,
+                raw,(raw/<span class="num">4095.0</span>)*<span class="num">3.3</span>,(brightness*<span class="num">100</span>)/<span class="num">255</span>);
+  delay(<span class="num">100</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- DHT11 -->
+<section class="page-section" id="dht11">
+  <div class="breadcrumb">Sensors › <span>DHT11 Temperature &amp; Humidity</span></div>
+  <div class="section-header"><div class="icon icon-blue">🌡️</div><h2>DHT11 <span>— Temperature &amp; Humidity Sensor</span></h2></div>
+  <p>The DHT11 module measures <strong>temperature (0–50°C ±2°C)</strong> and <strong>relative humidity (20–90% ±5%)</strong> using a single data wire. The Adafruit library handles all timing for you.</p>
+  <h3>🔌 Wiring (3-pin DHT11 Module)</h3>
+  <table class="wire-table">
+    <tr><th>DHT11 Module Pin</th><th>ESP32 Pin</th></tr>
+    <tr><td>S (Signal / Data)</td><td><span class="pin-badge">GPIO 15</span></td></tr>
+    <tr><td>VCC (+)</td><td><span class="pin-3v3">3.3V</span></td></tr>
+    <tr><td>GND (−)</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+  <div class="info-box info-note">
+    <div class="ib-icon">💡</div>
+    <p><strong>Module version:</strong> Your kit includes the blue PCB module with a built-in pull-up resistor. Connect just 3 wires — no external resistor needed. Wait at least 2 seconds between reads.</p>
+  </div>
+  <h3>💻 Code — Read Temperature &amp; Humidity</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — dht11_read.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#include</span> <span class="str">"DHT.h"</span>
+<span class="pp">#define</span> DHT_PIN <span class="num">15</span>
+DHT dht(DHT_PIN, DHT11);
+
+<span class="tp">void</span> <span class="fn">setup</span>() { Serial.begin(<span class="num">115200</span>); dht.begin(); Serial.println(<span class="str">"DHT11 Ready"</span>); }
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  delay(<span class="num">2000</span>);
+  <span class="tp">float</span> hum=dht.readHumidity(), tempC=dht.readTemperature();
+  <span class="kw">if</span>(isnan(hum)||isnan(tempC)){Serial.println(<span class="str">"Read failed!"</span>);<span class="kw">return</span>;}
+  Serial.printf(<span class="str">"Temp: %.1fC  Hum: %.0f%%  HeatIdx: %.1fC\n"</span>,
+                tempC, hum, dht.computeHeatIndex(tempC,hum,<span class="kw">false</span>));
+}</pre>
+  </div>
+  <div class="trouble-box">
+    <h4>🔧 Troubleshooting</h4>
+    <ul>
+      <li>Getting NaN: Increase delay to 3000 ms — DHT11 needs time to initialise.</li>
+      <li>Always failing: Double-check wire order. S pin must go to a digital GPIO, not ADC-only pin.</li>
+      <li>Library not found: Install "DHT sensor library" by Adafruit in Library Manager.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- LDR -->
+<section class="page-section" id="ldr">
+  <div class="breadcrumb">Sensors › <span>LDR Light Sensor</span></div>
+  <div class="section-header"><div class="icon icon-orange">☀️</div><h2>LDR Module <span>— Light Intensity Sensor</span></h2></div>
+  <p>The LDR (Light Dependent Resistor) module detects ambient light intensity. It provides both an analog output (voltage proportional to light) and a digital threshold output.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>LDR Module Pin</th><th>ESP32 Pin</th><th>Note</th></tr>
+    <tr><td>AO (Analog)</td><td><span class="pin-adc">GPIO 34</span></td><td>0 = dark, 4095 = bright</td></tr>
+    <tr><td>DO (Digital)</td><td><span class="pin-badge">GPIO 35</span></td><td>HIGH = light, LOW = dark (adjust via onboard pot)</td></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3.3V</span></td><td></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td><td></td></tr>
+  </table>
+  <h3>💻 Code — Auto Night Light</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — ldr_autolight.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> LDR_AO <span class="num">34</span>
+<span class="pp">#define</span> LDR_DO <span class="num">35</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+
+<span class="tp">void</span> <span class="fn">setup</span>() { Serial.begin(<span class="num">115200</span>); pinMode(LDR_DO,INPUT); pinMode(LED_PIN,OUTPUT); }
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">int</span> val=analogRead(LDR_AO); <span class="tp">bool</span> isLight=digitalRead(LDR_DO);
+  digitalWrite(LED_PIN, !isLight); <span class="cm">// Auto night light: ON when dark</span>
+  Serial.printf(<span class="str">"Light: %d%%  %s\n"</span>, map(val,<span class="num">0</span>,<span class="num">4095</span>,<span class="num">0</span>,<span class="num">100</span>), isLight?<span class="str">"BRIGHT"</span>:<span class="str">"DARK"</span>);
+  delay(<span class="num">500</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- IR -->
+<section class="page-section" id="ir">
+  <div class="breadcrumb">Sensors › <span>IR Sensor</span></div>
+  <div class="section-header"><div class="icon icon-red">📡</div><h2>IR Sensor <span>— Object Detection &amp; Counter</span></h2></div>
+  <p>The IR sensor transmits an infrared beam and detects the reflection. When an object enters range, the digital output triggers LOW. Perfect for obstacle detection and object counting.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>IR Sensor Pin</th><th>ESP32 Pin</th></tr>
+    <tr><td>OUT (Signal)</td><td><span class="pin-badge">GPIO 13</span> — LOW = object detected</td></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3.3V</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+  <h3>💻 Code — Object Counter</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — ir_counter.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> IR_PIN <span class="num">13</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+<span class="tp">int</span> count=<span class="num">0</span>; <span class="tp">bool</span> lastState=<span class="kw">true</span>;
+
+<span class="tp">void</span> <span class="fn">setup</span>() { Serial.begin(<span class="num">115200</span>); pinMode(IR_PIN,INPUT); pinMode(LED_PIN,OUTPUT); }
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="tp">bool</span> cur=digitalRead(IR_PIN);
+  <span class="kw">if</span>(lastState==<span class="kw">true</span>&&cur==<span class="kw">false</span>){ <span class="cm">// Falling edge = object</span>
+    count++; Serial.printf(<span class="str">"Object #%d detected!\n"</span>,count);
+    digitalWrite(LED_PIN,HIGH); delay(<span class="num">100</span>); digitalWrite(LED_PIN,LOW);
+  }
+  lastState=cur; delay(<span class="num">10</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- PIR -->
+<section class="page-section" id="pir">
+  <div class="breadcrumb">Sensors › <span>PIR Motion Sensor</span></div>
+  <div class="section-header"><div class="icon icon-red">👁️</div><h2>PIR Motion Sensor <span>— Passive Infrared Detection</span></h2></div>
+  <p>The PIR sensor detects changes in infrared heat — specifically the heat signature of a moving human body. The output goes HIGH when motion is detected. Used in security systems and automatic lights.</p>
+  <h3>🔌 Wiring</h3>
+  <table class="wire-table">
+    <tr><th>PIR Sensor Pin</th><th>ESP32 Pin</th></tr>
+    <tr><td>OUT (Signal)</td><td><span class="pin-badge">GPIO 27</span> — HIGH = motion detected</td></tr>
+    <tr><td>VCC</td><td><span class="pin-3v3">3.3V</span></td></tr>
+    <tr><td>GND</td><td><span class="pin-gnd">GND</span></td></tr>
+  </table>
+  <div class="info-box info-warn">
+    <div class="ib-icon">⏰</div>
+    <p><strong>Warm-up Time:</strong> Wait <strong>30 seconds</strong> after powering the PIR before readings are valid. The sensor calibrates to the room's infrared background during this period.</p>
+  </div>
+  <h3>💻 Code — Motion Alert with Buzzer</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — pir_alarm.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#define</span> PIR_PIN <span class="num">27</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+<span class="pp">#define</span> BUZ_PIN <span class="num">19</span>
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>);
+  pinMode(PIR_PIN,INPUT); pinMode(LED_PIN,OUTPUT); pinMode(BUZ_PIN,OUTPUT);
+  Serial.println(<span class="str">"PIR warming up 30s..."</span>); delay(<span class="num">30000</span>); Serial.println(<span class="str">"PIR ready!"</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span>(digitalRead(PIR_PIN)==HIGH){
+    Serial.println(<span class="str">"MOTION DETECTED!"</span>); digitalWrite(LED_PIN,HIGH);
+    <span class="kw">for</span>(<span class="tp">int</span> i=<span class="num">0</span>;i&lt;<span class="num">5</span>;i++){digitalWrite(BUZ_PIN,HIGH);delay(<span class="num">150</span>);digitalWrite(BUZ_PIN,LOW);delay(<span class="num">100</span>);}
+    delay(<span class="num">3000</span>); digitalWrite(LED_PIN,LOW);
+  }
+  delay(<span class="num">100</span>);
+}</pre>
+  </div>
+</section>
+
+<!-- PROJECT 1 -->
+<section class="page-section" id="proj-wifi">
+  <div class="breadcrumb">IoT Projects › <span>Project 1 — WiFi LED Control</span></div>
+  <div class="section-header"><div class="icon icon-blue">📶</div><h2>Project 1: <span>WiFi LED Control</span></h2></div>
+  <p>Control an LED from any device on your WiFi network — phone, tablet, or laptop. The ESP32 runs a mini web server. Open the IP in any browser and click to toggle the LED wirelessly.</p>
+  <h3>🛒 Components Used</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>💡</span> LED → GPIO 4 via 220Ω</div>
+    <div class="mat-item"><span>📱</span> Any device on same WiFi</div>
+  </div>
+  <h3>💻 Code — WiFi Web Server LED Control</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — wifi_led_control.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#include</span> <span class="str">&lt;WiFi.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;WebServer.h&gt;</span>
+
+<span class="kw">const</span> <span class="tp">char</span>* ssid     = <span class="str">"YOUR_WIFI_SSID"</span>;     <span class="cm">// ▶ Edit these</span>
+<span class="kw">const</span> <span class="tp">char</span>* password = <span class="str">"YOUR_WIFI_PASSWORD"</span>;
+
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+<span class="tp">bool</span> ledState = <span class="kw">false</span>;
+WebServer server(<span class="num">80</span>);
+
+<span class="tp">void</span> <span class="fn">handleRoot</span>() {
+  <span class="tp">String</span> html =
+    <span class="str">"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;"</span>
+    <span class="str">"&lt;meta name='viewport' content='width=device-width'&gt;"</span>
+    <span class="str">"&lt;title&gt;ANU IoT LED&lt;/title&gt;"</span>
+    <span class="str">"&lt;style&gt;body{font-family:Arial;text-align:center;background:#0f0c29;color:#fff;padding:40px}"</span>
+    <span class="str">"h1{color:#00b4d8}.btn{padding:18px 40px;font-size:1.2rem;border:none;border-radius:12px;cursor:pointer;margin:10px}"</span>
+    <span class="str">".on{background:#16a34a;color:#fff}.off{background:#dc2626;color:#fff}&lt;/style&gt;&lt;/head&gt;"</span>
+    <span class="str">"&lt;body&gt;&lt;h1&gt;&#128161; ANU IoT LED Control&lt;/h1&gt;"</span>
+    <span class="str">"&lt;p&gt;LED is &lt;strong&gt;"</span> + String(ledState?<span class="str">"ON"</span>:<span class="str">"OFF"</span>) + <span class="str">"&lt;/strong&gt;&lt;/p&gt;"</span>
+    <span class="str">"&lt;a href='/on'&gt;&lt;button class='btn on'&gt;Turn ON&lt;/button&gt;&lt;/a&gt; "</span>
+    <span class="str">"&lt;a href='/off'&gt;&lt;button class='btn off'&gt;Turn OFF&lt;/button&gt;&lt;/a&gt;&lt;/body&gt;&lt;/html&gt;"</span>;
+  server.send(<span class="num">200</span>,<span class="str">"text/html"</span>,html);
+}
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>); pinMode(LED_PIN,OUTPUT);
+  WiFi.begin(ssid,password);
+  <span class="kw">while</span>(WiFi.status()!=WL_CONNECTED){delay(<span class="num">500</span>);Serial.print(<span class="str">"."</span>);}
+  Serial.println(<span class="str">"\nConnected! IP: "</span>+WiFi.localIP().toString());
+  server.on(<span class="str">"/"</span>,   handleRoot);
+  server.on(<span class="str">"/on"</span>, [](){ledState=<span class="kw">true</span>; digitalWrite(LED_PIN,HIGH);handleRoot();});
+  server.on(<span class="str">"/off"</span>,[](){ledState=<span class="kw">false</span>;digitalWrite(LED_PIN,LOW); handleRoot();});
+  server.begin();
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() { server.handleClient(); }</pre>
+  </div>
+  <div class="explain-box">
+    <h4>🚀 How to Use</h4>
+    <ul>
+      <li>Fill in your WiFi SSID and password at the top of the sketch</li>
+      <li>Upload and open Serial Monitor at 115200 baud — the IP address will be printed</li>
+      <li>Open that IP address in any browser on the same WiFi network</li>
+      <li>Click <strong>Turn ON / Turn OFF</strong> to control your LED wirelessly!</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROJECT 2 -->
+<section class="page-section" id="proj-weather">
+  <div class="breadcrumb">IoT Projects › <span>Project 2 — IoT Weather Monitor</span></div>
+  <div class="section-header"><div class="icon icon-blue">🌤️</div><h2>Project 2: <span>IoT Weather Monitor</span></h2></div>
+  <p>Read temperature and humidity from the DHT11, display them on the OLED, and serve a live auto-refreshing web dashboard — visible from any browser on any device in your home.</p>
+  <h3>🛒 Components Used</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🌡️</span> DHT11 Module → GPIO 15</div>
+    <div class="mat-item"><span>📺</span> OLED 128×64 → GPIO 21/22</div>
+    <div class="mat-item"><span>📶</span> WiFi (ESP32 built-in)</div>
+  </div>
+  <h3>💻 Code — Live Weather Dashboard</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — iot_weather.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#include</span> <span class="str">&lt;WiFi.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;WebServer.h&gt;</span>
+<span class="pp">#include</span> <span class="str">"DHT.h"</span>
+<span class="pp">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;Adafruit_SSD1306.h&gt;</span>
+
+<span class="kw">const</span> <span class="tp">char</span>* ssid=<span class="str">"YOUR_WIFI_SSID"</span>; <span class="kw">const</span> <span class="tp">char</span>* pass=<span class="str">"YOUR_WIFI_PASSWORD"</span>;
+DHT dht(<span class="num">15</span>,DHT11);
+Adafruit_SSD1306 display(<span class="num">128</span>,<span class="num">64</span>,&Wire,-<span class="num">1</span>);
+WebServer server(<span class="num">80</span>);
+<span class="tp">float</span> g_temp=<span class="num">0</span>, g_hum=<span class="num">0</span>;
+
+<span class="tp">void</span> <span class="fn">handleRoot</span>() {
+  <span class="tp">String</span> page =
+    <span class="str">"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;"</span>
+    <span class="str">"&lt;meta http-equiv='refresh' content='5'&gt;"</span>
+    <span class="str">"&lt;meta name='viewport' content='width=device-width'&gt;&lt;title&gt;ANU Weather&lt;/title&gt;"</span>
+    <span class="str">"&lt;style&gt;body{font-family:Arial;background:#0f0c29;color:#fff;text-align:center;padding:30px}"</span>
+    <span class="str">"h1{color:#00b4d8}.card{display:inline-block;background:#16213e;border-radius:16px;padding:30px 50px;margin:15px}"</span>
+    <span class="str">".val{font-size:3rem;font-weight:900;color:#00b4d8}.lbl{font-size:1rem;color:#aaa;margin-top:8px}&lt;/style&gt;&lt;/head&gt;"</span>
+    <span class="str">"&lt;body&gt;&lt;h1&gt;&#127780; ANU IoT Weather Monitor&lt;/h1&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val'&gt;"</span>+String(g_temp,<span class="num">1</span>)+<span class="str">" &amp;deg;C&lt;/div&gt;&lt;div class='lbl'&gt;Temperature&lt;/div&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val'&gt;"</span>+String(g_hum,<span class="num">0</span>)+<span class="str">" %&lt;/div&gt;&lt;div class='lbl'&gt;Humidity&lt;/div&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;p style='color:#555;margin-top:20px'&gt;Auto-refreshes every 5 seconds&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"</span>;
+  server.send(<span class="num">200</span>,<span class="str">"text/html"</span>,page);
+}
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>); dht.begin(); display.begin(SSD1306_SWITCHCAPVCC,<span class="num">0x3C</span>);
+  WiFi.begin(ssid,pass);
+  <span class="kw">while</span>(WiFi.status()!=WL_CONNECTED){delay(<span class="num">500</span>);Serial.print(<span class="str">"."</span>);}
+  Serial.println(<span class="str">"\nIP: "</span>+WiFi.localIP().toString());
+  server.on(<span class="str">"/"</span>,handleRoot); server.begin();
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  server.handleClient();
+  <span class="kw">static</span> <span class="tp">unsigned long</span> last=<span class="num">0</span>;
+  <span class="kw">if</span>(millis()-last&gt;<span class="num">2000</span>){
+    last=millis(); g_temp=dht.readTemperature(); g_hum=dht.readHumidity();
+    display.clearDisplay(); display.setTextSize(<span class="num">1</span>); display.setTextColor(WHITE);
+    display.setCursor(<span class="num">5</span>,<span class="num">0</span>); display.println(<span class="str">"ANU IoT Weather"</span>);
+    display.drawLine(<span class="num">0</span>,<span class="num">10</span>,<span class="num">128</span>,<span class="num">10</span>,WHITE); display.setTextSize(<span class="num">2</span>);
+    display.setCursor(<span class="num">0</span>,<span class="num">16</span>); display.print(g_temp,<span class="num">1</span>); display.println(<span class="str">" C"</span>);
+    display.setCursor(<span class="num">0</span>,<span class="num">40</span>); display.print(g_hum,<span class="num">0</span>);  display.println(<span class="str">" %"</span>);
+    display.display();
+  }
+}</pre>
+  </div>
+</section>
+
+<!-- PROJECT 3 -->
+<section class="page-section" id="proj-security">
+  <div class="breadcrumb">IoT Projects › <span>Project 3 — Smart Security System</span></div>
+  <div class="section-header"><div class="icon icon-red">🔐</div><h2>Project 3: <span>Smart Security System</span></h2></div>
+  <p>Combine PIR motion detection with WiFi. When motion is detected the buzzer sounds, the LED flashes, and an alert is logged on a live web dashboard — ARM and DISARM from your phone.</p>
+  <h3>🛒 Components Used</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>👁️</span> PIR Sensor → GPIO 27</div>
+    <div class="mat-item"><span>🔴</span> Red LED → GPIO 4</div>
+    <div class="mat-item"><span>🔔</span> Buzzer → GPIO 19</div>
+    <div class="mat-item"><span>📺</span> OLED → GPIO 21/22</div>
+    <div class="mat-item"><span>📶</span> WiFi (built-in)</div>
+  </div>
+  <h3>💻 Code — Smart Security with WiFi Dashboard</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — smart_security.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#include</span> <span class="str">&lt;WiFi.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;WebServer.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;Adafruit_SSD1306.h&gt;</span>
+
+<span class="kw">const</span> <span class="tp">char</span>* ssid=<span class="str">"YOUR_WIFI_SSID"</span>; <span class="kw">const</span> <span class="tp">char</span>* pass=<span class="str">"YOUR_WIFI_PASSWORD"</span>;
+<span class="pp">#define</span> PIR_PIN <span class="num">27</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+<span class="pp">#define</span> BUZ_PIN <span class="num">19</span>
+
+<span class="tp">int</span>    alertCount=<span class="num">0</span>;
+<span class="tp">bool</span>   armed=<span class="kw">true</span>;
+<span class="tp">String</span> lastAlert=<span class="str">"None"</span>;
+
+Adafruit_SSD1306 display(<span class="num">128</span>,<span class="num">64</span>,&Wire,-<span class="num">1</span>);
+WebServer server(<span class="num">80</span>);
+
+<span class="tp">void</span> <span class="fn">handleRoot</span>() {
+  <span class="tp">String</span> html =
+    <span class="str">"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta http-equiv='refresh' content='3'&gt;"</span>
+    <span class="str">"&lt;meta name='viewport' content='width=device-width'&gt;&lt;title&gt;ANU Security&lt;/title&gt;"</span>
+    <span class="str">"&lt;style&gt;body{font-family:Arial;background:#0f0c29;color:#fff;text-align:center;padding:30px}"</span>
+    <span class="str">"h1{color:#00b4d8}.status{font-size:2rem;padding:20px;border-radius:12px;margin:15px}"</span>
+    <span class="str">".armed{background:#dc2626}.safe{background:#16a34a}"</span>
+    <span class="str">".btn{padding:12px 28px;border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin:8px;color:white}&lt;/style&gt;&lt;/head&gt;"</span>
+    <span class="str">"&lt;body&gt;&lt;h1&gt;&#128274; ANU Smart Security&lt;/h1&gt;"</span>
+    <span class="str">"&lt;div class='status "</span>+String(armed?<span class="str">"armed"</span>:<span class="str">"safe"</span>)+<span class="str">"'&gt;"</span>+String(armed?<span class="str">"ARMED"</span>:<span class="str">"DISARMED"</span>)+<span class="str">"&lt;/div&gt;"</span>
+    <span class="str">"&lt;p&gt;Alerts: &lt;strong&gt;"</span>+alertCount+<span class="str">"&lt;/strong&gt; | Last: "</span>+lastAlert+<span class="str">"&lt;/p&gt;"</span>
+    <span class="str">"&lt;a href='/arm'&gt;&lt;button class='btn' style='background:#dc2626'&gt;ARM&lt;/button&gt;&lt;/a&gt; "</span>
+    <span class="str">"&lt;a href='/disarm'&gt;&lt;button class='btn' style='background:#16a34a'&gt;DISARM&lt;/button&gt;&lt;/a&gt;&lt;/body&gt;&lt;/html&gt;"</span>;
+  server.send(<span class="num">200</span>,<span class="str">"text/html"</span>,html);
+}
+
+<span class="tp">void</span> <span class="fn">triggerAlarm</span>() {
+  alertCount++; lastAlert=<span class="str">"T="</span>+String(millis()/<span class="num">1000</span>)+<span class="str">"s"</span>;
+  <span class="kw">for</span>(<span class="tp">int</span> i=<span class="num">0</span>;i&lt;<span class="num">10</span>;i++){
+    digitalWrite(LED_PIN,HIGH);digitalWrite(BUZ_PIN,HIGH);delay(<span class="num">100</span>);
+    digitalWrite(LED_PIN,LOW); digitalWrite(BUZ_PIN,LOW); delay(<span class="num">100</span>);
+  }
+  display.clearDisplay(); display.setTextSize(<span class="num">2</span>); display.setTextColor(WHITE);
+  display.setCursor(<span class="num">15</span>,<span class="num">20</span>); display.println(<span class="str">"ALERT!"</span>);
+  display.setTextSize(<span class="num">1</span>); display.setCursor(<span class="num">5</span>,<span class="num">50</span>);
+  display.print(<span class="str">"Count: "</span>); display.println(alertCount); display.display();
+}
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>);
+  pinMode(PIR_PIN,INPUT); pinMode(LED_PIN,OUTPUT); pinMode(BUZ_PIN,OUTPUT);
+  display.begin(SSD1306_SWITCHCAPVCC,<span class="num">0x3C</span>);
+  WiFi.begin(ssid,pass);
+  <span class="kw">while</span>(WiFi.status()!=WL_CONNECTED){delay(<span class="num">500</span>);Serial.print(<span class="str">"."</span>);}
+  Serial.println(<span class="str">"\nIP: "</span>+WiFi.localIP().toString());
+  server.on(<span class="str">"/"</span>,handleRoot);
+  server.on(<span class="str">"/arm"</span>,   [](){armed=<span class="kw">true</span>; handleRoot();});
+  server.on(<span class="str">"/disarm"</span>,[](){armed=<span class="kw">false</span>;handleRoot();});
+  server.begin();
+  delay(<span class="num">30000</span>); <span class="cm">// PIR warm-up</span>
+  Serial.println(<span class="str">"Security READY"</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  server.handleClient();
+  <span class="kw">if</span>(armed&&digitalRead(PIR_PIN)==HIGH){triggerAlarm();delay(<span class="num">5000</span>);}
+}</pre>
+  </div>
+</section>
+
+<!-- PROJECT 4 -->
+<section class="page-section" id="proj-dashboard">
+  <div class="breadcrumb">IoT Projects › <span>Project 4 — Smart Home Dashboard</span></div>
+  <div class="section-header"><div class="icon icon-green">🏠</div><h2>Project 4: <span>Smart Home Dashboard</span></h2></div>
+  <p>The ultimate capstone — combines all sensors and outputs into one live Smart Home Dashboard. Temperature, humidity, light level, motion status, and relay control — all accessible from your phone.</p>
+  <h3>🛒 Components Used</h3>
+  <div class="materials-grid">
+    <div class="mat-item"><span>🌡️</span> DHT11 → GPIO 15</div>
+    <div class="mat-item"><span>☀️</span> LDR → GPIO 34</div>
+    <div class="mat-item"><span>👁️</span> PIR → GPIO 27</div>
+    <div class="mat-item"><span>⚡</span> Relay → GPIO 23</div>
+    <div class="mat-item"><span>📺</span> OLED → GPIO 21/22</div>
+    <div class="mat-item"><span>🔴</span> LED → GPIO 4</div>
+    <div class="mat-item"><span>🔔</span> Buzzer → GPIO 19</div>
+  </div>
+  <h3>💻 Code — Complete Smart Home Dashboard</h3>
+  <div class="code-wrap">
+    <div class="code-label">Arduino C++ — smart_home_dashboard.ino</div>
+    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    <pre><span class="pp">#include</span> <span class="str">&lt;WiFi.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;WebServer.h&gt;</span>
+<span class="pp">#include</span> <span class="str">"DHT.h"</span>
+<span class="pp">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+<span class="pp">#include</span> <span class="str">&lt;Adafruit_SSD1306.h&gt;</span>
+
+<span class="kw">const</span> <span class="tp">char</span>* ssid=<span class="str">"YOUR_WIFI_SSID"</span>; <span class="kw">const</span> <span class="tp">char</span>* pass=<span class="str">"YOUR_WIFI_PASSWORD"</span>;
+<span class="pp">#define</span> DHT_PIN <span class="num">15</span>
+<span class="pp">#define</span> LDR_PIN <span class="num">34</span>
+<span class="pp">#define</span> PIR_PIN <span class="num">27</span>
+<span class="pp">#define</span> RELAY_PIN <span class="num">23</span>
+<span class="pp">#define</span> LED_PIN <span class="num">4</span>
+<span class="pp">#define</span> BUZ_PIN <span class="num">19</span>
+
+DHT dht(DHT_PIN,DHT11);
+Adafruit_SSD1306 display(<span class="num">128</span>,<span class="num">64</span>,&Wire,-<span class="num">1</span>);
+WebServer server(<span class="num">80</span>);
+
+<span class="tp">float</span> g_temp=<span class="num">0</span>,g_hum=<span class="num">0</span>; <span class="tp">int</span> g_light=<span class="num">0</span>; <span class="tp">bool</span> g_motion=<span class="kw">false</span>,g_relay=<span class="kw">false</span>;
+
+<span class="tp">void</span> <span class="fn">handleRoot</span>() {
+  <span class="tp">int</span> lp=map(g_light,<span class="num">0</span>,<span class="num">4095</span>,<span class="num">0</span>,<span class="num">100</span>);
+  <span class="tp">String</span> html=
+    <span class="str">"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='UTF-8'&gt;"</span>
+    <span class="str">"&lt;meta name='viewport' content='width=device-width'&gt;"</span>
+    <span class="str">"&lt;meta http-equiv='refresh' content='3'&gt;&lt;title&gt;ANU Smart Home&lt;/title&gt;"</span>
+    <span class="str">"&lt;style&gt;body{font-family:Arial;background:#0f0c29;color:#fff;margin:0;padding:20px}"</span>
+    <span class="str">"h1{text-align:center;color:#00b4d8;margin-bottom:24px}"</span>
+    <span class="str">".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}"</span>
+    <span class="str">".card{background:#16213e;border-radius:14px;padding:20px;text-align:center}"</span>
+    <span class="str">".val{font-size:2.2rem;font-weight:900;color:#00b4d8}.label{font-size:0.85rem;color:#aaa;margin-top:6px}"</span>
+    <span class="str">".green{color:#16a34a}.red{color:#dc2626}"</span>
+    <span class="str">".btn{padding:10px 22px;border:none;border-radius:8px;cursor:pointer;font-size:0.95rem;margin-top:10px;color:white}&lt;/style&gt;&lt;/head&gt;"</span>
+    <span class="str">"&lt;body&gt;&lt;h1&gt;&#127968; ANU Smart Home Dashboard&lt;/h1&gt;&lt;div class='grid'&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val'&gt;"</span>+String(g_temp,<span class="num">1</span>)+<span class="str">" &amp;deg;C&lt;/div&gt;&lt;div class='label'&gt;&#127777; Temperature&lt;/div&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val'&gt;"</span>+String(g_hum,<span class="num">0</span>)+<span class="str">" %&lt;/div&gt;&lt;div class='label'&gt;&#128167; Humidity&lt;/div&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val'&gt;"</span>+String(lp)+<span class="str">" %&lt;/div&gt;&lt;div class='label'&gt;&#9728; Light Level&lt;/div&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val "</span>+String(g_motion?<span class="str">"red"</span>:<span class="str">"green"</span>)+<span class="str">"'&gt;"</span>+String(g_motion?<span class="str">"YES"</span>:<span class="str">"NO"</span>)+<span class="str">"&lt;/div&gt;&lt;div class='label'&gt;&#128065; Motion&lt;/div&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;div class='card'&gt;&lt;div class='val'&gt;"</span>+String(g_relay?<span class="str">"ON"</span>:<span class="str">"OFF"</span>)+<span class="str">"&lt;/div&gt;&lt;div class='label'&gt;&#128256; Relay&lt;/div&gt;"</span>
+    <span class="str">"&lt;br&gt;&lt;a href='/relay_on'&gt;&lt;button class='btn' style='background:#16a34a'&gt;ON&lt;/button&gt;&lt;/a&gt; "</span>
+    <span class="str">"&lt;a href='/relay_off'&gt;&lt;button class='btn' style='background:#dc2626'&gt;OFF&lt;/button&gt;&lt;/a&gt;&lt;/div&gt;"</span>
+    <span class="str">"&lt;/div&gt;&lt;p style='text-align:center;color:#555;margin-top:20px'&gt;Auto-refreshes every 3s&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"</span>;
+  server.send(<span class="num">200</span>,<span class="str">"text/html"</span>,html);
+}
+
+<span class="tp">void</span> <span class="fn">updateOLED</span>() {
+  display.clearDisplay(); display.setTextSize(<span class="num">1</span>); display.setTextColor(WHITE);
+  display.setCursor(<span class="num">0</span>,<span class="num">0</span>); display.println(<span class="str">"Smart Home Dashboard"</span>);
+  display.drawLine(<span class="num">0</span>,<span class="num">9</span>,<span class="num">128</span>,<span class="num">9</span>,WHITE);
+  display.setCursor(<span class="num">0</span>,<span class="num">13</span>); display.printf(<span class="str">"T: %.1fC  H: %.0f%%"</span>,g_temp,g_hum);
+  display.setCursor(<span class="num">0</span>,<span class="num">25</span>); display.printf(<span class="str">"Light: %d%%"</span>,map(g_light,<span class="num">0</span>,<span class="num">4095</span>,<span class="num">0</span>,<span class="num">100</span>));
+  display.setCursor(<span class="num">0</span>,<span class="num">37</span>); display.printf(<span class="str">"Motion: %s"</span>,g_motion?<span class="str">"YES!"</span>:<span class="str">"No"</span>);
+  display.setCursor(<span class="num">0</span>,<span class="num">49</span>); display.printf(<span class="str">"Relay:  %s"</span>,g_relay?<span class="str">"ON"</span>:<span class="str">"OFF"</span>);
+  display.display();
+}
+
+<span class="tp">void</span> <span class="fn">setup</span>() {
+  Serial.begin(<span class="num">115200</span>); dht.begin(); display.begin(SSD1306_SWITCHCAPVCC,<span class="num">0x3C</span>);
+  pinMode(PIR_PIN,INPUT); pinMode(RELAY_PIN,OUTPUT); digitalWrite(RELAY_PIN,HIGH);
+  pinMode(LED_PIN,OUTPUT); pinMode(BUZ_PIN,OUTPUT);
+  WiFi.begin(ssid,pass);
+  <span class="kw">while</span>(WiFi.status()!=WL_CONNECTED){delay(<span class="num">500</span>);Serial.print(<span class="str">"."</span>);}
+  Serial.println(<span class="str">"\nDashboard: http://"</span>+WiFi.localIP().toString());
+  server.on(<span class="str">"/"</span>,handleRoot);
+  server.on(<span class="str">"/relay_on"</span>, [](){g_relay=<span class="kw">true</span>; digitalWrite(RELAY_PIN,LOW); handleRoot();});
+  server.on(<span class="str">"/relay_off"</span>,[](){g_relay=<span class="kw">false</span>;digitalWrite(RELAY_PIN,HIGH);handleRoot();});
+  server.begin();
+  delay(<span class="num">30000</span>); <span class="cm">// PIR warm-up</span>
+  Serial.println(<span class="str">"System READY"</span>);
+}
+
+<span class="tp">void</span> <span class="fn">loop</span>() {
+  server.handleClient();
+  <span class="kw">static</span> <span class="tp">unsigned long</span> last=<span class="num">0</span>;
+  <span class="kw">if</span>(millis()-last&gt;<span class="num">2000</span>){
+    last=millis();
+    <span class="tp">float</span> t=dht.readTemperature(),h=dht.readHumidity();
+    <span class="kw">if</span>(!isnan(t))g_temp=t; <span class="kw">if</span>(!isnan(h))g_hum=h;
+    g_light=analogRead(LDR_PIN); g_motion=digitalRead(PIR_PIN);
+    digitalWrite(LED_PIN,g_motion);
+    <span class="kw">if</span>(g_temp&gt;<span class="num">35.0</span>){digitalWrite(BUZ_PIN,HIGH);delay(<span class="num">100</span>);digitalWrite(BUZ_PIN,LOW);}
+    updateOLED();
+  }
+}</pre>
+  </div>
+  <div class="info-box info-tip">
+    <div class="ib-icon">🎉</div>
+    <p><strong>Congratulations — you've built a real IoT system!</strong> This project combines sensors, actuators, a web server, OLED display, and WiFi connectivity. Extend it by logging data to ThingSpeak or sending Telegram alerts.</p>
+  </div>
+  <div class="challenge-box">
+    <h4>🚀 Extend This Project</h4>
+    <ul>
+      <li>Add the IR sensor to count how many times a door is opened each day</li>
+      <li>Integrate ThingSpeak or IFTTT to log temperature data to the cloud over time</li>
+      <li>Send a Telegram bot message when motion is detected at night</li>
+      <li>Add a battery and use deep sleep for a low-power portable sensor node</li>
+    </ul>
+  </div>
+</section>
+
+<!-- RESISTOR COLOUR CODE -->
+<section class="page-section" id="resistor">
+  <div class="breadcrumb">Reference › <span>Resistor Colour Code</span></div>
+  <div class="section-header"><div class="icon icon-orange">🎨</div><h2>Resistor <span>Colour Code</span></h2></div>
+  <p>Your kit includes <strong>220Ω, 330Ω, 1kΩ, and 10kΩ</strong> resistors. Each has colour bands that indicate its value — read from left to right, starting from the end with bands grouped closest together.</p>
+  <table class="spec-table">
+    <tr><th>Colour</th><th>1st Digit</th><th>2nd Digit</th><th>Multiplier</th><th>Tolerance</th></tr>
+    <tr><td>⬛ Black</td><td>0</td><td>0</td><td>×1</td><td>—</td></tr>
+    <tr><td>🟫 Brown</td><td>1</td><td>1</td><td>×10</td><td>±1%</td></tr>
+    <tr><td>🔴 Red</td><td>2</td><td>2</td><td>×100</td><td>±2%</td></tr>
+    <tr><td>🟠 Orange</td><td>3</td><td>3</td><td>×1K</td><td>—</td></tr>
+    <tr><td>🟡 Yellow</td><td>4</td><td>4</td><td>×10K</td><td>—</td></tr>
+    <tr><td>🟢 Green</td><td>5</td><td>5</td><td>×100K</td><td>±0.5%</td></tr>
+    <tr><td>🔵 Blue</td><td>6</td><td>6</td><td>×1M</td><td>±0.25%</td></tr>
+    <tr><td>🟣 Violet</td><td>7</td><td>7</td><td>×10M</td><td>±0.1%</td></tr>
+    <tr><td>⬜ White</td><td>9</td><td>9</td><td>—</td><td>—</td></tr>
+    <tr><td>🥇 Gold</td><td>—</td><td>—</td><td>×0.1</td><td>±5%</td></tr>
+    <tr><td>🥈 Silver</td><td>—</td><td>—</td><td>×0.01</td><td>±10%</td></tr>
+  </table>
+  <div class="explain-box">
+    <h4>📦 Resistors in Your Kit</h4>
+    <ul>
+      <li><strong>220Ω</strong> — Red, Red, Black, Black, Brown (use for LEDs)</li>
+      <li><strong>330Ω</strong> — Orange, Orange, Black, Black, Brown (use for LEDs)</li>
+      <li><strong>1kΩ</strong> — Brown, Black, Black, Brown, Brown (pull-down, voltage divider)</li>
+      <li><strong>10kΩ</strong> — Brown, Black, Black, Red, Brown (pull-up, voltage divider)</li>
+    </ul>
+  </div>
+  <div class="info-box info-tip">
+    <div class="ib-icon">💡</div>
+    <p><strong>Quick Formula (5-band):</strong> Digit1 + Digit2 + Digit3 = 3-digit number × Multiplier (band 4). Gold/Silver band 5 = tolerance. Example: Brown(1) Black(0) Black(0) Red(×100) Brown(±1%) = <strong>10kΩ ±1%</strong>.</p>
+  </div>
+</section>
+
+</div><!-- end #main -->
+
+<footer>
+  <strong>AnuElectronics.com</strong> · IoT Smart Starter Kit Tutorial · 4/257 Bajanai Koil Street, Sholavaram, Chennai 600067 · +91 93454 49314
+</footer>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!'; btn.style.background = '#00b894';
+    setTimeout(() => { btn.textContent = 'Copy'; btn.style.background = '#0077b6'; }, 2000);
+  });
+}
+const sections = document.querySelectorAll('[id]');
+const links    = document.querySelectorAll('#sidebar a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+  links.forEach(l => {
+    l.classList.remove('active');
+    if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
